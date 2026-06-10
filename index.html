@@ -151,6 +151,17 @@ details.acc .inner{padding:0 14px 14px}
 .stat .sl{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .stat .sv{font-family:var(--disp);font-weight:650;font-size:1.35rem;color:var(--lake-deep);margin-top:4px;line-height:1.1}
 .stat .sv small{display:block;font-family:var(--mono);font-size:.56rem;color:var(--ink-soft);font-weight:400;margin-top:3px}
+
+/* ---------- CATEGORY BUDGET vs ACTUAL ---------- */
+.cbrow{padding:9px 0;border-bottom:1px dashed #e3edef}
+.cbrow:last-child{border-bottom:none}
+.cbtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:5px;flex-wrap:wrap}
+.cbn{font-size:.86rem;font-weight:700}
+.cbv{font-family:var(--mono);font-size:.72rem}
+.cbv em{font-style:normal;color:var(--ink-soft)}
+.cbl{font-family:var(--mono);font-size:.6rem;color:var(--pounamu);background:#e3efe8;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.cbl.over{color:#9c2b2b;background:#f6dede}
+.pbar.slim{height:6px}
 </style>
 </head>
 <body>
@@ -367,6 +378,7 @@ const SCORE_ITEMS=[
  ['s16','Fergburger (before the queue)']];
 const COLS=[['stay','Stay'],['food','Food'],['act','Activities'],['fuel','Fuel'],['trans','Transport'],['misc','Shopping/misc']];
 const PRECOLS=[['flights','Flights'],['rental','Car rental'],['visas','Visas'],['insurance','Insurance']];
+const BUDGETS={flights:270000,rental:60000,visas:40000,insurance:15000,stay:250000,food:100000,act:245000,fuel:29000,trans:8000,misc:50000};
 const BOOK_LABEL={b1:'NZ visas ×2',b2:'Flights BOM⇄CHC',b3:'Car rental (AWD)',b4:'Travel insurance',
 b6:'Tekapo stay',b7:'Wanaka hot-tub Airbnb',b8:'Rainforest Retreat',b9:'CHC stay (13th)',b10:'Te Anau stay',
 b11:'Dark Sky Summit',b12:'Onsen sunset slot',b13:'Botswana Butchery',b14:'Kika dinner',b15:'Amisfield lunch',
@@ -596,19 +608,25 @@ function renderSpendDay(){
   });
   recalc();
 }
+function fmtB(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+function catRow(name,budget,actual){
+  const left=budget-actual,over=left<0,p=budget?Math.min(100,Math.round(actual/budget*100)):0;
+  return `<div class="cbrow"><div class="cbtop"><span class="cbn">${name}</span><span class="cbv">${fmtB(actual)} <em>/ ${fmtB(budget)}</em></span><span class="cbl${over?' over':''}">${over?'over by '+fmtB(-left):fmtB(left)+' left'}</span></div><div class="pbar slim"><i style="width:${p}%${over?';background:#c0392b':''}"></i></div></div>`;
+}
 function recalc(){
-  let col={},grand=0,preT=0;COLS.forEach(c=>col[c[0]]=0);
+  let col={},grand=0;COLS.forEach(c=>col[c[0]]=0);
   SHEET.forEach(r=>{
     const cols=r.key==='pre'?PRECOLS:COLS;
-    cols.forEach(c=>{const v=val('n_'+r.key+'_'+c[0]);grand+=v;if(r.key==='pre')preT+=v;else col[c[0]]+=v;});
+    cols.forEach(c=>{const v=val('n_'+r.key+'_'+c[0]);grand+=v;if(r.key!=='pre')col[c[0]]+=v;});
   });
   const g=document.getElementById('grandTotal');if(g)g.textContent=fmt(grand);
   const dt=document.getElementById('dayTotal');
   if(dt){let t=0;const cc=SHEET[curSheet].key==='pre'?PRECOLS:COLS;
     cc.forEach(c=>t+=val('n_'+SHEET[curSheet].key+'_'+c[0]));dt.textContent=fmt(t);}
   const bl=document.getElementById('catList');
-  if(bl)bl.innerHTML=`<div class="kv"><span class="k">Pre-trip fixed</span><span class="v">${fmt(preT)}</span></div>`
-    +COLS.map(c=>`<div class="kv"><span class="k">${c[1]}</span><span class="v">${fmt(col[c[0]])}</span></div>`).join('');
+  if(bl)bl.innerHTML=PRECOLS.map(c=>catRow(c[1]+' (pre)',BUDGETS[c[0]],val('n_pre_'+c[0]))).join('')
+    +COLS.map(c=>catRow(c[1],BUDGETS[c[0]],col[c[0]])).join('')
+    +'<p class="save-note" style="margin-top:8px">Budgets at ₹56/NZ$ · together they form the ₹10.7 L ceiling.</p>';
   updateDash();
 }
 function renderSpend(){
@@ -625,7 +643,7 @@ document.getElementById('pSpend').innerHTML=`
   <h2 class="sec">Spend log</h2>
   <div class="card grand-card"><div><div class="glabel">Trip spend so far</div><div class="grand" id="grandTotal">—</div></div>
   <div style="text-align:right"><div class="glabel">Planned ceiling</div><div class="grand" style="color:var(--ink-soft)">₹10.7 L</div></div></div>
-  <details class="acc"><summary>By category<span class="caret">▾</span></summary><div class="inner" id="catList"></div></details>
+  <details class="acc" open><summary>Budget vs actual — by category<span class="caret">▾</span></summary><div class="inner" id="catList"></div></details>
   <div class="chips" id="spendChips"></div>
   <div id="spendBody"></div>
   <div class="card">
@@ -667,9 +685,9 @@ function groupBoxes(g){
   if(g==='opt')return [...document.querySelectorAll('[data-group="book"] input.optx:not([disabled])')];
   return [...document.querySelectorAll(`[data-group="${g}"] input:not([disabled])`)];
 }
-const CEILING=1070000;
 function tripSpend(){let g=0;SHEET.forEach(r=>{(r.key==='pre'?PRECOLS:COLS).forEach(c=>{g+=val('n_'+r.key+'_'+c[0]);});});return g;}
 function updateDash(){
+  const CEILING=1070000;
   const f=a=>{const d=a.filter(b=>b.checked).length;return{d,t:a.length,p:a.length?Math.round(d/a.length*100):0};};
   const B=f(groupBoxes('book')),O=f(groupBoxes('opt')),S=f(groupBoxes('score'));
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.innerHTML=v;};
