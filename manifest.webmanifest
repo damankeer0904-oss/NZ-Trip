@@ -1,0 +1,14 @@
+{
+  "name": "NZ Honeymoon Tracker",
+  "short_name": "NZ Trip",
+  "description": "South Island honeymoon itinerary, bookings, budget and spend log — 13–25 Nov 2026",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1727",
+  "theme_color": "#0c1727",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NZ Trip</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c1727">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NZ Trip">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,750&family=Karla:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#13313a;--ink-soft:#46626b;--paper:#eef5f6;--card:#fff;
+  --lake:#1a93a8;--lake-deep:#0d6b7d;--tussock:#c08a27;--pounamu:#2e6b4f;
+  --night:#0c1727;--night-2:#13233b;--line:#d3e2e5;
+  --mono:'Space Mono',ui-monospace,monospace;--body:'Karla',system-ui,sans-serif;--disp:'Fraunces',Georgia,serif;
+  --navh:62px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:16px;line-height:1.5;
+  padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 8px)}
+b{font-weight:700}
+
+/* ---------- APP BAR ---------- */
+.appbar{position:sticky;top:0;z-index:40;background:linear-gradient(160deg,var(--night),var(--night-2));color:#eaf6f8;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.appbar h1{font-family:var(--disp);font-weight:750;font-size:1.15rem;letter-spacing:.01em}
+.appbar h1 em{font-style:italic;color:#7fd6e2}
+.cdown{font-family:var(--mono);font-size:.66rem;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 10px;color:#dff3f6;white-space:nowrap}
+.cdown b{color:#ffd98a}
+
+/* ---------- PANELS ---------- */
+main{max-width:640px;margin:0 auto}
+.panel{display:none;padding:14px 14px 24px}
+.panel.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.sec{font-family:var(--disp);font-weight:650;font-size:1.25rem;margin:18px 2px 8px}
+h2.sec:first-child{margin-top:4px}
+p.lede{color:var(--ink-soft);font-size:.9rem;margin:0 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.note{background:#fdf3e0;border:1px solid #e8cf9e;border-radius:12px;padding:11px 13px;font-size:.88rem;margin:10px 0}
+.note b{color:#8a5a00}
+.tag{display:inline-block;font-family:var(--mono);font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;border-radius:6px;padding:3px 7px;margin:0 5px 4px 0}
+.tag.lake{background:#dff2f5;color:var(--lake-deep)}.tag.gold{background:#f7ecd4;color:#8a5a00}
+.tag.green{background:#e3efe8;color:var(--pounamu)}.tag.night{background:#e3e8f0;color:#22344e}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed #e3edef;font-size:.92rem}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--ink-soft)}
+.kv .v{font-family:var(--mono);font-size:.8rem;text-align:right;font-weight:700}
+
+/* ---------- DAY / SPEND CHIPS ---------- */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-width:52px;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:14px;
+  padding:7px 9px;font-family:var(--mono);cursor:pointer}
+.chip .n{display:block;font-size:.85rem;font-weight:700;color:var(--ink)}
+.chip .d{display:block;font-size:.56rem;color:var(--ink-soft);letter-spacing:.04em}
+.chip.big{border-color:#ecd9ad;background:#fdf8ec}
+.chip.active{background:var(--night);border-color:var(--night)}
+.chip.active .n{color:#7fd6e2}.chip.active .d{color:#c4dde2}
+
+/* ---------- DAY VIEW ---------- */
+.dayhead{margin:2px 2px 10px}
+.dayhead .dd{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lake-deep)}
+.dayhead h3{font-family:var(--disp);font-weight:650;font-size:1.3rem;line-height:1.15;margin:2px 0 7px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-family:var(--mono);font-size:.62rem;border-radius:7px;padding:4px 8px;background:#f1f7f8;color:var(--ink-soft)}
+.meta span.drive{background:#e8f5f7;color:var(--lake-deep)}.meta span.sleep{background:#e3efe8;color:var(--pounamu)}
+.srow{display:flex;gap:10px;padding:10px 2px;border-bottom:1px dashed #e3edef;font-size:.92rem}
+.srow:last-child{border-bottom:none}
+.srow .t{flex:0 0 62px;font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--lake-deep);padding-top:2px}
+.srow.hl{background:#fbf4e3;border-radius:10px;padding-left:8px;padding-right:8px;margin:0 -6px}
+.daynav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+
+/* ---------- BUTTONS ---------- */
+.btn{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;border:1.5px solid var(--lake-deep);color:var(--lake-deep);
+  background:#fff;border-radius:999px;padding:10px 16px;cursor:pointer}
+.btn.ghost{border-color:var(--line);color:var(--ink-soft)}
+.btn:active{background:#e8f5f7}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,.nav button:focus-visible{outline:3px solid var(--tussock);outline-offset:2px}
+
+/* ---------- CHECKLISTS ---------- */
+.cl{list-style:none}
+.cl li{display:flex;gap:11px;align-items:flex-start;padding:11px 2px;border-bottom:1px dashed #e3edef}
+.cl li:last-child{border-bottom:none}
+.cl input[type=checkbox]{appearance:none;width:24px;height:24px;flex:0 0 24px;border:2px solid var(--lake-deep);border-radius:8px;cursor:pointer;position:relative;margin-top:1px;background:#fff}
+.cl input[type=checkbox]:checked{background:var(--pounamu);border-color:var(--pounamu)}
+.cl input[type=checkbox]:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;font-weight:700}
+.cl label{cursor:pointer;flex:1;font-size:.92rem}
+.cl li.done label{color:#8aa3a0;text-decoration:line-through;text-decoration-color:#b9cdc9}
+.cl .sub{display:block;font-size:.78rem;color:var(--ink-soft);text-decoration:none;margin-top:1px}
+.gh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 2px 4px}
+.gh h3{font-family:var(--disp);font-size:1rem;font-weight:650}
+.deadline{font-family:var(--mono);font-size:.6rem;letter-spacing:.05em;background:#f7ecd4;color:#8a5a00;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.deadline.now{background:#f6dede;color:#9c2b2b}
+.progress-wrap{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.pbar{flex:1;height:9px;border-radius:99px;background:#dcebee;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lake),var(--pounamu));border-radius:99px;transition:width .3s}
+.pct{font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--lake-deep);min-width:70px;text-align:right}
+
+/* ---------- SPEND ---------- */
+.grand-card{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.grand{font-family:var(--disp);font-weight:650;font-size:1.35rem;color:var(--lake-deep)}
+.glabel{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.field{margin-bottom:11px}
+.field label{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin:0 2px 5px}
+input.cell,select.status{font-family:var(--mono);font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdfd;color:var(--ink);width:100%}
+input.cell:focus,select.status:focus{border-color:var(--lake);outline:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #e3edef}
+.bkrow:last-child{border-bottom:none}
+.bkrow .bl{font-size:.88rem;flex:1}
+.bkrow select.status{width:118px;flex:0 0 118px;font-size:.7rem;padding:9px 8px}
+select.st-tobook{border-color:var(--tussock);color:#8a5a00;background:#fdf6e6}
+select.st-booked{border-color:var(--pounamu);color:var(--pounamu);background:#e8f3ed;font-weight:700}
+select.st-skipped{border-color:#b9b2a4;color:#8d8576;background:#f3f1ea}
+.bkdone{font-family:var(--mono);font-size:.64rem;color:var(--pounamu);font-weight:700;background:#e8f3ed;border-radius:8px;padding:7px 10px}
+.dtotal{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--line);margin-top:8px;padding-top:10px}
+.dtotal .v{font-family:var(--mono);font-weight:700;font-size:1rem;color:var(--lake-deep)}
+.save-note{font-family:var(--mono);font-size:.62rem;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+
+/* ---------- MORE: accordions ---------- */
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+details.acc>summary{list-style:none;padding:14px;font-family:var(--disp);font-weight:650;font-size:1.02rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary .caret{color:var(--lake-deep);font-size:.8rem;transition:transform .2s}
+details.acc[open]>summary .caret{transform:rotate(180deg)}
+details.acc .inner{padding:0 14px 14px}
+
+/* ---------- BOTTOM NAV ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);
+  height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-soft)}
+.nav button .ic{font-size:1.15rem;line-height:1}
+.nav button .lb{font-family:var(--mono);font-size:.56rem;letter-spacing:.05em;text-transform:uppercase}
+.nav button.active{color:var(--lake-deep)}
+.nav button.active .lb{font-weight:700}
+
+/* ---------- DASHBOARD ---------- */
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px}
+.stat .sl{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.stat .sv{font-family:var(--disp);font-weight:650;font-size:1.35rem;color:var(--lake-deep);margin-top:4px;line-height:1.1}
+.stat .sv small{display:block;font-family:var(--mono);font-size:.56rem;color:var(--ink-soft);font-weight:400;margin-top:3px}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <h1>NZ <em>Honeymoon</em></h1>
+  <span class="cdown" id="countdownChip">⏳ …</span>
+</header>
+
+<main>
+  <section class="panel active" id="pHome"></section>
+  <section class="panel" id="pDays"></section>
+  <section class="panel" id="pBook"></section>
+  <section class="panel" id="pSpend"></section>
+  <section class="panel" id="pMore"></section>
+</main>
+
+<nav class="nav" id="nav">
+  <button data-p="pHome" class="active"><span class="ic">🏔️</span><span class="lb">Home</span></button>
+  <button data-p="pDays"><span class="ic">🗓️</span><span class="lb">Days</span></button>
+  <button data-p="pBook"><span class="ic">✅</span><span class="lb">Bookings</span></button>
+  <button data-p="pSpend"><span class="ic">💸</span><span class="lb">Spend</span></button>
+  <button data-p="pMore"><span class="ic">📖</span><span class="lb">More</span></button>
+</nav>
+
+<script>
+const DAYS=[
+{n:"0",date:"Wed 12 Nov",title:"Mumbai → in flight",meta:[],big:false,rows:[
+["—","Depart BOM (one-stop via Singapore is smoothest). Sleep on the long leg — you land mid-afternoon NZ time (+6.5 h on IST) and want to push through to a 10 pm bedtime."]]},
+{n:"1",date:"Thu 13 Nov",title:"Christchurch — arrival",meta:["drive|Uber only","sleep|CHC CBD"],big:false,rows:[
+["2–4 pm","Land CHC. <b>Declare everything biosecurity asks</b> — NZ fines on the spot for undeclared food/wooden items. Grab eSIMs in arrivals."],
+["4:30 pm","Uber to hotel (~20 min, NZ$35–50). Check in, shower, reset."],
+["5:30 pm","<b>Riverside Market</b> — graze your first meal across the stalls."],
+["7 pm","<b>Avon River walk</b> through the city — golden evening light."],
+["Opt.","Botanic Gardens if you still have legs (free, open late in summer)."],
+["9:30 pm","Early night. Tonight's one job: check the 10-day West Coast forecast (MetService → Franz Josef) — feeds the Day 3 heli decision."]],
+note:"Car strategy: skip jet-lagged driving — Uber today, collect the RAV4 from the airport at 8:30 am tomorrow. Stay: CBD Airbnb (₹8–12k) or Carnmore Hotel. Dinner: Riverside Market or King of Snake (book)."},
+{n:"2",date:"Fri 14 Nov",title:"Christchurch → Lake Tekapo",meta:["drive|227 km · ~3 h","sleep|Tekapo (1 of 2)"],big:true,rows:[
+["8:30 am","Collect RAV4 at the airport. Supermarket stop — snacks, water, repellent."],
+["9:30 am","Roll south on SH1 → SH79 through the Canterbury Plains."],
+["11:15 am","<b>Fairlie Bakehouse</b> — the famous pork-belly & apple pie. Non-negotiable."],
+["12 pm","<b>Burkes Pass</b> — 10-min stop at the heritage church + Three Creeks."],
+["12:45 pm","Arrive Tekapo. First sight of that impossible turquoise."],
+["1:30 pm","Check in, lazy lakefront afternoon. Mid-to-late Nov = the start of <b>lupin season</b>."],
+["5 pm","Optional: Tekapo Springs hot pools (~NZ$40 pp) — or save soaking for Onsen."],
+["6 pm","<b>Early dinner at Kohan</b> — Japanese with lake views; order the salmon don."],
+["8–8:45 pm","<b>Church of the Good Shepherd</b> at golden hour — THE Tekapo photo."],
+["~10:15 pm","⭐ <b>Dark Sky Project Summit Experience (Attempt 1)</b> — Mt John telescopes under the Mackenzie Dark Sky Reserve. Sessions start late in Nov (dark after 10). Take every warm layer you own."]],
+note:"Weather rule: clouded out tonight → rebook to tomorrow night (15 Nov), your built-in backup. Stay: Ranginui at Lake Tekapo or lake-view Airbnb, ₹12–18k."},
+{n:"3",date:"Sat 15 Nov",title:"Aoraki / Mt Cook day trip",meta:["drive|105 km each way","sleep|Tekapo (2 of 2)"],big:true,rows:[
+["AM","⭐ <b>HELICOPTER DECISION:</b> check the Franz Josef forecast for 23–24 Nov. Decent → keep Day 12 plan. Grim → book a <b>Tasman Glacier heli + snow landing TODAY</b> from Mt Cook Airport/Glentanner (~NZ$350–450 pp). The Mackenzie Basin is far drier than the West Coast — this is your insurance."],
+["7:45 am","Leave Tekapo, coffee to go."],
+["8:10 am","<b>Peter's Lookout</b> (Lake Pukaki) — Aoraki dead ahead over turquoise water."],
+["9:15 am","Park at White Horse Hill (fills by mid-morning)."],
+["9:30–12:30","⭐ <b>Hooker Valley Track</b> — 10 km return, ~3 h, flat, three swing bridges, icebergs in Hooker Lake under Aoraki's south face. NZ's best easy walk."],
+["1 pm","Lunch: <b>Old Mountaineers' Café</b>, Mt Cook Village."],
+["2:30 pm","(Plan-B heli flies now if triggered.) Otherwise: <b>Tasman Glacier viewpoint</b> — 30-min moraine walk."],
+["4:30 pm","Drive back; stop at <b>High Country Salmon</b> (Twizel) for sashimi to take away."],
+["6:30 pm","Lakefront picnic dinner in Tekapo — that salmon + a Central Otago pinot."],
+["Late","<b>Dark Sky backup night</b> if Attempt 1 was clouded out."]]},
+{n:"4",date:"Sun 16 Nov",title:"Tekapo → Queenstown",meta:["drive|256 km · ~3.5 h","sleep|Frankton (1 of 2)"],big:false,rows:[
+["9:30 am","Unhurried departure; Lake Pukaki southern lookout if missed yesterday."],
+["10:45 am","<b>Lindis Pass</b> — tussock-gold high country, quick pull-offs."],
+["12 pm","<b>Cromwell</b> — fruit stalls (cherries start late Nov; Mrs Jones') + coffee. Optional 20 min in Old Cromwell heritage precinct."],
+["1:30 pm","<b>Kawarau Gorge</b> — stop at the original AJ Hackett bungy bridge and watch jumpers (free entertainment)."],
+["2:15 pm","Arrive Queenstown, check in Frankton. Unpack properly — 4 nights here across two stays."],
+["4 pm","Waterfront + Lake Wakatipu stroll, gelato at Patagonia."],
+["6:30 pm","<b>Skyline Gondola</b> up Bob's Peak — linger over a drink; sunset ~8:45 pm over the Remarkables."],
+["8:45 pm","Dinner: <b>Blue Kanu</b> (book)."]],
+note:"Stay: Frankton Rd Airbnb — lake view, balcony, parking. ₹12–15k. Fallback: Holiday Inn Express Queenstown."},
+{n:"5",date:"Mon 17 Nov",title:"Queenstown adventure day",meta:["drive|minimal","sleep|Frankton (2 of 2)"],big:true,rows:[
+["9:30 am","⭐ <b>Shotover Jet</b> (Arthur's Point) — canyon-wall jet boat. Mid-morning slot; buy the photos."],
+["11:30 am","<b>Fergburger</b> — before noon or order online to skip the 45-min queue."],
+["1 pm","<b>Skyline Luge</b> — gondola + luge combo, 4–5 runs each, race each other."],
+["3:30 pm","<b>Queenstown Gardens</b> peninsula loop (45 min) + waterfront ice cream."],
+["5 pm","Down time — nap, get dressed up."],
+["7:30 pm","⭐ <b>Fine Dining #1: Botswana Butchery</b> — moved here from Day 7 so it never collides with your Onsen sunset. Window/fireside table; the lamb rack and whole market fish are the moves."]]},
+{n:"6",date:"Tue 18 Nov",title:"Glenorchy day trip → Kamana ✅",meta:["drive|46 km each way","sleep|Kamana (1 of 2)"],big:false,rows:[
+["9 am","Check out Frankton; drive the <b>Glenorchy Road</b> — stop at <b>Bennetts Bluff Lookout</b> (the postcard)."],
+["10 am","<b>Glenorchy Wharf + lagoon boardwalk</b> (45-min flat loop). Coffee at Mrs Woolly's."],
+["11:30 am","<b>Paradise Road</b> — LOTR country. ⚠️ Unsealed beyond a point: check the rental's gravel clause; turn around where the seal ends if excluded."],
+["Opt.","<b>Dart Stables horse ride</b> (~1.5–2 h, ~NZ$155–185 pp) — the 'Ride of the Rings' through Paradise. Book ahead."],
+["1 pm","Lunch in Glenorchy, then amble back with photo stops along Wakatipu."],
+["3 pm","<b>Check in: Kamana Lakehouse</b>, lake-view room. Mention the honeymoon (again)."],
+["Opt. 4 pm","<b>Couples massage</b> at a Queenstown day spa such as Body Sanctum (~NZ$300–440 for 2) — full-length treatment without touching your Onsen hour. Book 2–4 weeks ahead."],
+["4–7 pm","Otherwise: do absolutely nothing. Hot tub / sauna / wine on the deck, light changing on Cecil Peak."],
+["7:30 pm","Dinner in-house at <b>Nest Kitchen + Bar</b> — one of the best dining-room views in Queenstown."]]},
+{n:"7",date:"Wed 19 Nov",title:"Arrowtown · Gibbston · Onsen sunset",meta:["drive|~70 km loop","sleep|Kamana (2 of 2)"],big:true,rows:[
+["9:30 am","<b>Arrowtown</b> (25 min) — coffee at The Chop Shop, Buckingham St, river trail, historic Chinese Settlement."],
+["12:30 pm","<b>Gibbston Valley:</b> Option A — long 'Trust the Chef' lunch at <b>Amisfield Bistro</b> (book months out; doubles as today's big meal). Option B — cellar doors: Kinross, Gibbston Valley Winery cave tour, Chard Farm. One of you stays under the limit — drink-drive enforcement is strict."],
+["3:30 pm","Back to Kamana. Nap, pool, pack tomorrow's bag — keep the evening free."],
+["7 pm","Light early bite (you ate big at lunch)."],
+["8:45–9:45","⭐ <b>Onsen Hot Pools — private cedar tub, CONFIRMED SUNSET SLOT</b> (sunset ~8:48 pm — you slide in right as it drops). Retractable wall open, Shotover canyon below, alpenglow on the peaks. At check-in, order two glasses of bubbly and a sweet-treats or cheese platter for your pool room (Onsen is licensed — no BYO; carry ID), and email them after booking that it's your honeymoon."],
+["10:15 pm","Dessert or a nightcap at Nest, or hot chocolate on the balcony."]]},
+{n:"8",date:"Thu 20 Nov",title:"Queenstown → Te Anau",meta:["drive|171 km · 2¼ h","sleep|Te Anau (1 of 2)"],big:false,rows:[
+["10 am","Slow Kamana breakfast, check out."],
+["10:45 am","South along Lake Wakatipu — <b>Devil's Staircase lookout</b>; optional Kingston coffee."],
+["1 pm","Arrive Te Anau, check in. Lunch: Miles Better Pies or Sandfly Café."],
+["2:30 pm","<b>Lakefront walk</b> to the marina / bird sanctuary (free takahē viewing)."],
+["5:15 pm","Optional: <b>Glowworm Caves</b> (RealNZ, ~2.5 h boat + cave, ~NZ$110–120 pp) — early-evening departure."],
+["8:15 pm","Dinner: <b>Redcliff Restaurant & Bar</b> — wild venison, Fiordland crayfish (book)."],
+["9:30 pm","Early night. Lay out layers + repellent + chargers — big day tomorrow."]],
+note:"Why coach tomorrow, not self-drive: 119 km each way of NZ's most distracting scenery, no fuel, avalanche no-stopping zones and a tunnel queue. On the coach you BOTH gawk, and it stops at every highlight anyway."},
+{n:"9",date:"Fri 21 Nov",title:"Milford Sound ⭐ the #1 day",meta:["drive|coach day","sleep|Te Anau (2 of 2)"],big:true,rows:[
+["7:45–8:15","Coach pickup in Te Anau (RealNZ / Southern Discoveries premium, or Trips & Tramps small-group)."],
+["Morning","Stops: <b>Mirror Lakes</b>, Eglinton Valley, <b>Homer Tunnel</b>, <b>The Chasm</b> walk."],
+["~12 pm","⭐ <b>Milford Sound nature cruise (~2 h)</b> — Mitre Peak, Stirling & Bowen Falls (the boat noses INTO the falls — stand at the bow in the supplied raincoat), seals, dolphins if lucky. Take the lunch option; claim window seats early."],
+["Tip","<b>Pray for rain, don't fear it</b> — Milford in rain grows a thousand temporary waterfalls. Repellent ON before stepping off the coach."],
+["5–5:30 pm","Back in Te Anau. Decompress."],
+["7:30 pm","Casual dinner: The Fat Duck or lakefront fish & chips."]]},
+{n:"10",date:"Sat 22 Nov",title:"Te Anau → Wanaka (Crown Range)",meta:["drive|230 km · ~3.5 h","sleep|Wanaka hot-tub Airbnb"],big:true,rows:[
+["8:45 am","Depart. Coffee at <b>The Coffee Bomb, Garston</b>."],
+["10:45 am","Skirt Queenstown via Frankton → SH6 → onto the <b>Crown Range Road</b> (NZ's highest sealed road). Hairpin lookout above Arrowtown."],
+["11:45 am","<b>Cardrona Hotel</b> — the famous façade photo, earned with a drink in the garden bar."],
+["1 pm","Arrive Wanaka. Lunch: <b>Big Fig</b> or Federal Diner."],
+["2:30 pm","<b>Check in: hot-tub Airbnb</b> (your Experiential Stay — replaces Mt Rosa). Hot tub + fire pit + mountain views, ₹18–25k."],
+["3:30 pm","<b>Rippon Winery tasting</b> (book a slot) — vineyard rows framing Ruby Island: NZ's most scenic cellar door."],
+["5 pm","<b>#ThatWanakaTree</b> photo + lakefront stroll."],
+["7:45 pm","⭐ <b>Fine Dining #2: Kika</b> — modern shared plates, superb local list (book)."],
+["9:30 pm","<b>Hot tub + fire pit + southern stars. Stay in.</b> This is the night the re-route was for."]]},
+{n:"11",date:"Sun 23 Nov",title:"Wanaka → Franz Josef (Haast Pass)",meta:["drive|287 km · ~4 h + stops","sleep|Rainforest Retreat"],big:false,rows:[
+["8:30 am","Depart. <b>Fuel up in Wanaka</b>; top up at Haast — no petrol for ~120 km after it."],
+["9:15 am","Lake Hāwea + The Neck lookouts (quick)."],
+["10 am","<b>Blue Pools</b> — 1-h return to water so clear the trout hang in mid-air (check DOC for bridge status; riverbank viewpoint if shut)."],
+["11 am","<b>Thunder Creek Falls</b> (5 min) + Gates of Haast rapids."],
+["12:30 pm","Lunch at Haast township — basic but it's what there is."],
+["1:30 pm","West Coast run: <b>Knights Point Lookout</b>, <b>Ship Creek</b> boardwalk (rainforest meets wild Tasman beach)."],
+["3:30 pm","⭐ <b>Lake Matheson</b> (past Fox Glacier) — 1.5-h forest loop to the 'View of Views': Aoraki + Mt Tasman mirrored in dark water."],
+["5:30 pm","Arrive Franz Josef. <b>Check in: Rainforest Retreat</b> — Tree Lodge / Premium Rainforest."],
+["6 pm","⭐ <b>Walk into the heli office in person</b> — confirm tomorrow's FIRST morning slot, get their honest weather read, save their number."],
+["7:30 pm","Dinner: <b>Monsoon Bar</b>, 30 m from your room."]]},
+{n:"12",date:"Mon 24 Nov",title:"Helicopter ☞ Hokitika ☞ Arthur's Pass → CHC",meta:["drive|460 km · ~6.5 h","sleep|Novotel CHC Airport"],big:true,rows:[
+["8–9 am","⭐ <b>Franz Josef glacier helicopter + snow landing</b> (20–30 min). Blue crevasses, Aoraki on the skyline, a landing ON the névé. Sturdy shoes + sunglasses; they supply the rest."],
+["If cancelled","Hold for a rebooked late-morning slot until ~11:30 am, then drive. Don't chase an afternoon slot — protect the drive. (If the whole morning washes out, you either already flew at Mt Cook on Day 3, or you take the automatic refund.)"],
+["10 am","Optional 45-min Franz valley walk to the glacier viewpoint — only if the heli ran early."],
+["11 am","Drive north."],
+["12:50 pm","<b>Hokitika</b>: lunch at <b>Hokitika Sandwich Company</b> (closes mid-afternoon) + the driftwood beach sign + buy a <b>pounamu (greenstone)</b> piece — the most meaningful souvenir you can take home, and Hokitika is THE place."],
+["1:45 pm","<b>Hokitika Gorge</b> detour — 33 km inland (~30 min each way), 20-min loop over the swing bridge to milk-turquoise water. Your kept stop — worth it."],
+["3:15 pm","Back to SH73, climb into the Southern Alps."],
+["4:30 pm","<b>Arthur's Pass</b> — 10 min at the <b>Otira Viaduct Lookout</b> (keep kea away from the wipers)."],
+["5:30 pm","<b>Castle Hill / Kura Tāwhiti</b> boulders — energy-dependent: 30 min if fresh, wave as you pass if done."],
+["7:30–8 pm","Arrive <b>Novotel Christchurch Airport</b>. Dinner in-house, repack for the flight, early night."]],
+note:"The accepted big day — share the wheel, swap drivers at Hokitika."},
+{n:"13",date:"Tue 25 Nov",title:"Christchurch full day → fly home (late night)",meta:["drive|~30 km in town","sleep|✈ overnight flight"],big:false,rows:[
+["9 am","Long lazy breakfast. Check out; luggage stays in the car (CBD carparks: Art Gallery / Lichfield St)."],
+["10:30 am","<b>Botanic Gardens</b> — the roses peak in late November."],
+["11:30 am","⭐ <b>Punting on the Avon</b> — Edwardian boat, blazer-clad punter, 30 min of peak honeymoon (~NZ$40 pp, Antigua Boat Sheds)."],
+["12:30 pm","<b>Riverside Market</b> lunch; Cathedral Square, the Arts Centre, New Regent Street's pastel terraces."],
+["2:30 pm","Souvenirs: Ballantynes, manuka honey + NZ wine from any supermarket (checked bags)."],
+["5:45 pm","<b>Early dinner: Twenty Seven Steps</b> — a proper final dinner instead of airport food (book the first sitting)."],
+["7:30 pm","Refuel on Memorial Ave, <b>return the RAV4</b>, shuttle to terminal."],
+["~8 pm","Check in ~3 h before the flight; spend leftover NZD on a Whittaker's haul."],
+["Late","Fly home — married, sunburnt in odd places, 4,000 photos heavier. 🥂"]]}
+];
+
+/* ============ DATA (state keys identical to the desktop tracker) ============ */
+const BOOK_GROUPS=[
+ {t:'Do immediately',dl:'June–July 2026',now:true,items:[
+  {id:'b1',l:'<b>NZ visitor visas ×2</b>',s:'Apply now — processing can run 1–2+ months'},
+  {id:'b2',l:'Flights BOM ⇄ CHC',s:'One-stop via Singapore is smoothest'},
+  {id:'b3',l:'AWD car rental, 14–25 Nov',s:'Zero-excess · book under the Amex holder · ₹60k max'},
+  {id:'b4',l:'Travel insurance',s:'Must cover heli flights + jet boating'},
+  {id:'b5',l:'Kamana Lakehouse, 18–20 Nov ✅',s:"Booked — email them it's your honeymoon",done:true},
+  {id:'b6',l:'Lake Tekapo stay, 14–16 Nov',s:'Ranginui / lake-view Airbnb — sells out fastest'},
+  {id:'b25',l:'Queenstown Frankton Airbnb, 16–18 Nov',s:'Lake view · balcony · parking'},
+  {id:'b7',l:'<b>Wanaka hot-tub Airbnb</b>, 22 Nov',s:'Hot tub + fire pit + mountain views'},
+  {id:'b8',l:'Rainforest Retreat, 23 Nov',s:'Tree Lodge / Premium Rainforest'},
+  {id:'b9',l:'Christchurch stay, 13 Nov',s:'CBD Airbnb / Carnmore'},
+  {id:'b22',l:'Novotel CHC Airport, 24 Nov',s:''},
+  {id:'b10',l:'Te Anau stay, 20–22 Nov',s:'Lakefront cabin / Kingsgate'}]},
+ {t:'~3 months out',dl:'by mid-August',items:[
+  {id:'b11',l:'Dark Sky Summit — <b>14 Nov</b> late session',s:'~10–10:45 pm start · Day 3 night is the cloud backup'},
+  {id:'b12',l:'<b>Onsen sunset slot — 19 Nov, 8:45–9:45 pm</b>',s:'Paid at booking · strict 24-h cancellation'},
+  {id:'b13',l:'Botswana Butchery — dinner <b>17 Nov</b>',s:'Moved to Day 5 so it never collides with Onsen'},
+  {id:'b14',l:'Kika, Wanaka — dinner 22 Nov',s:'~7:45 pm'},
+  {id:'b15',l:'Amisfield lunch — 19 Nov (Option A)',s:'Else: Gibbston cellar doors under In trip'},
+  {id:'b16',l:'Twenty Seven Steps — 25 Nov',s:'Early sitting ~5:45 pm'}]},
+ {t:'6–8 weeks out',dl:'by late September',items:[
+  {id:'b17',l:'Milford coach + cruise — 21 Nov',s:'RealNZ / Southern Discoveries / Trips & Tramps'},
+  {id:'b18',l:'Shotover Jet — 17 Nov morning',s:''},
+  {id:'b26',l:'Skyline Gondola sunset — 16 Nov',s:'Online skips the queue'},
+  {id:'b27',l:'Gondola + Luge combo — 17 Nov',s:'Online = discount'},
+  {id:'b28',l:'Rippon tasting slot — 22 Nov ~3:30 pm',s:'Tastings are by booked slot'},
+  {id:'b19',l:'Kohan, Tekapo — 14 Nov',s:'Early sitting, pre-stargazing'},
+  {id:'b23',l:'Blue Kanu — 16 Nov',s:''},
+  {id:'b24',l:'Redcliff, Te Anau — 20 Nov',s:''},
+  {id:'o5',opt:1,l:'Horse ride, Glenorchy — Day 6',s:'~NZ$310–370 for 2 · Ride of the Rings'},
+  {id:'o7',opt:1,l:'Glowworm Caves — Day 8 evening',s:'~NZ$220–240 for 2 · ~2.5 h'},
+  {id:'o10',opt:1,l:'Couples massage — Day 6 pm',s:'~NZ$300–440 for 2 · e.g. Body Sanctum'}]},
+ {t:'In trip',dl:'1–3 days before / on the day',items:[
+  {id:'b21',l:'<b>Franz Josef heli — first slot, 24 Nov</b>',s:'Confirm in person at the office, Day 11 ~6 pm'},
+  {id:'b29',l:'Punting on the Avon — 25 Nov ~11:30 am',s:'Walk-up fine; book that morning for a set time'},
+  {id:'o3',opt:1,l:'<b>Tasman heli (Plan B)</b> — Day 3',s:'~NZ$700–900 for 2 · only if Franz forecast is grim'},
+  {id:'o2',opt:1,l:'Tekapo Springs — Day 2',s:'~NZ$80 for 2 · walk-up fine'},
+  {id:'o6',opt:1,l:'Gibbston cellar doors — Day 7 Option B',s:'Kinross · GV cave tour · Chard Farm — walk-in'},
+  {id:'o1',opt:1,l:'Botanic Gardens — Day 1',s:'Free · only if energy permits'},
+  {id:'o4',opt:1,l:'Old Cromwell — Day 4',s:'Free · with the fruit-stall stop'},
+  {id:'o8',opt:1,l:'Franz valley walk — Day 12',s:'Free · only if the heli runs early'},
+  {id:'o9',opt:1,l:'Castle Hill — Day 12',s:'Free · skip without guilt'}]},
+ {t:'Packing & paperwork',dl:'',items:[
+  {id:'p1',l:'Passports + visa grants printed · licence (+ IDP)',s:''},
+  {id:'p2',l:'Layers 6–24 °C · rain shells · warm jacket + beanie',s:'For stargazing & the glacier'},
+  {id:'p3',l:'<b>Sandfly repellent</b> · SPF 50 · sunglasses',s:'Milford & West Coast'},
+  {id:'p4',l:'Swimwear · walking shoes',s:'Onsen, hot tub, Tekapo Springs'},
+  {id:'p5',l:'NZ eSIM · offline Google Maps (whole island)',s:''},
+  {id:'p6',l:'NZ type-I adapters · chargers · camera cards',s:''}]}
+];
+const SCORE_ITEMS=[
+ ['s1','Dark Sky Summit stargazing'],['s2','Hooker Valley Track'],['s3','Shotover Jet'],
+ ['s4','Skyline Luge races'],['s5','Onsen sunset tub'],['s6','Milford Sound cruise'],
+ ['s7','Crown Range + Cardrona Hotel'],['s8','Rippon tasting'],['s9','Hot-tub night in Wanaka'],
+ ['s10','Lake Matheson reflection'],['s11','Glacier helicopter snow landing'],['s12','Hokitika Gorge'],
+ ['s13','Pounamu souvenir from Hokitika'],['s14','Punting on the Avon'],['s15','Fairlie Bakehouse pie'],
+ ['s16','Fergburger (before the queue)']];
+const COLS=[['stay','Stay'],['food','Food'],['act','Activities'],['fuel','Fuel'],['trans','Transport'],['misc','Shopping/misc']];
+const PRECOLS=[['flights','Flights'],['rental','Car rental'],['visas','Visas'],['insurance','Insurance']];
+const BOOK_LABEL={b1:'NZ visas ×2',b2:'Flights BOM⇄CHC',b3:'Car rental (AWD)',b4:'Travel insurance',
+b6:'Tekapo stay',b7:'Wanaka hot-tub Airbnb',b8:'Rainforest Retreat',b9:'CHC stay (13th)',b10:'Te Anau stay',
+b11:'Dark Sky Summit',b12:'Onsen sunset slot',b13:'Botswana Butchery',b14:'Kika dinner',b15:'Amisfield lunch',
+b16:'Twenty Seven Steps',b17:'Milford coach+cruise',b18:'Shotover Jet',b19:'Kohan table',b21:'Franz heli (1st slot)',
+b22:'Novotel CHC Airport',b23:'Blue Kanu table',b24:'Redcliff table',b25:'Frankton Airbnb',
+b26:'Skyline Gondola (sunset)',b27:'Gondola + Luge combo',b28:'Rippon tasting slot',b29:'Punting on the Avon',
+o2:'Tekapo Springs (opt.)',o3:'Tasman heli — Plan B',o5:'Horse ride (opt.)',o7:'Glowworm Caves (opt.)',o10:'Couples massage (opt.)',o1:'Botanic Gardens (opt.)',o4:'Old Cromwell (opt.)',o6:'Gibbston tastings (opt.)',o8:'Franz valley walk (opt.)',o9:'Castle Hill (opt.)'};
+const SHEET=[
+ {key:'pre',label:'Pre-trip',sub:'fixed costs — flights · car · visas · insurance',book:['b1','b2','b3','b4']},
+ {key:'d1',label:'Day 1 · 13 Nov',sub:'Christchurch arrival',book:['b9','o1']},
+ {key:'d2',label:'Day 2 · 14 Nov',sub:'CHC → Tekapo · Dark Sky',book:['b6','b11','b19','o2']},
+ {key:'d3',label:'Day 3 · 15 Nov',sub:'Mt Cook day trip',book:['o3']},
+ {key:'d4',label:'Day 4 · 16 Nov',sub:'Tekapo → Queenstown',book:['b25','b23','b26','o4']},
+ {key:'d5',label:'Day 5 · 17 Nov',sub:'Adventure day · Botswana',book:['b18','b27','b13']},
+ {key:'d6',label:'Day 6 · 18 Nov',sub:'Glenorchy → Kamana',book:['b5','o5','o10']},
+ {key:'d7',label:'Day 7 · 19 Nov',sub:'Arrowtown · Gibbston · Onsen',book:['b12','b15','o6']},
+ {key:'d8',label:'Day 8 · 20 Nov',sub:'QT → Te Anau',book:['b10','b24','o7']},
+ {key:'d9',label:'Day 9 · 21 Nov',sub:'Milford Sound',book:['b17']},
+ {key:'d10',label:'Day 10 · 22 Nov',sub:'Te Anau → Wanaka · Kika',book:['b7','b28','b14']},
+ {key:'d11',label:'Day 11 · 23 Nov',sub:'Wanaka → Franz Josef',book:['b8']},
+ {key:'d12',label:'Day 12 · 24 Nov',sub:'Heli → Christchurch',book:['b21','b22','o8','o9']},
+ {key:'d13',label:'Day 13 · 25 Nov',sub:'CHC → fly home',book:['b16','b29']}];
+const BUDGET_SUMMARY=[
+ ['Flights + visa','3,25,000'],['Accommodation (12 nights)','2,50,000'],['Car rental (zero-excess)','36–60,000'],
+ ['Fuel (~2,000 km)','26–29,000'],['Activities (incl. ALL optionals)','1.9–2.45 L'],['Food & dining','80k–1 L'],
+ ['Local transport','5–8,000'],['Buffer','30–50,000'],['<b>Expected total</b>','<b>₹9.4–10.7 lakh</b>']];
+const BUDGET_ACTIVITIES=[
+ ['Botanic Gardens (opt.)','D1','Free'],['Dark Sky Summit','D2','~23,000'],['Tekapo Springs (opt.)','D2','~4,500'],
+ ['Tasman heli — Plan B','D3','~45,000'],['Skyline Gondola sunset','D4','~7,300'],['Old Cromwell (opt.)','D4','Free'],
+ ['Shotover Jet','D5','~20,000'],['Gondola + Luge combo','D5','~12,000'],['Horse ride (opt.)','D6','~19,000'],
+ ['Couples massage (opt.)','D6','17–25,000'],['Amisfield lunch (Opt. A)','D7','8–18,000'],['Gibbston tastings (Opt. B)','D7','~2–7,000'],
+ ['Onsen sunset tub','D7','~13,500'],['Glowworm Caves (opt.)','D8','~13,000'],['Milford coach + cruise','D9','~26,000'],
+ ['Rippon tasting','D10','~2,200'],['Franz Josef heli','D12','~39,000'],['Franz valley walk (opt.)','D12','Free'],
+ ['Castle Hill (opt.)','D12','Free'],['Punting on the Avon','D13','~4,500'],
+ ['<b>Core total</b>','','<b>₹1.4–1.75 L</b>'],['<b>All paid optionals (excl. Plan-B heli)</b>','','<b>~₹53–70k</b>'],['<b>Core + all optionals — ceiling basis</b>','','<b>₹1.9–2.45 L</b>']];
+const STAYS=[
+ ['13 Nov · Christchurch','CBD Airbnb / Carnmore · ₹8–12k'],
+ ['14–15 Nov · Lake Tekapo','Ranginui / lake-view Airbnb · ₹12–18k'],
+ ['16–17 Nov · Queenstown','Frankton Rd Airbnb · ₹12–15k'],
+ ['18–19 Nov · Queenstown','Kamana Lakehouse ✅ booked'],
+ ['20–21 Nov · Te Anau','Lakefront cabin / Kingsgate · ₹10–14k'],
+ ['22 Nov · Wanaka','Hot-tub Airbnb (replaces Mt Rosa) · ₹18–25k'],
+ ['23 Nov · Franz Josef','Rainforest Retreat Tree Lodge · ₹15–18k'],
+ ['24 Nov · CHC Airport','Novotel · ₹10–13k']];
+const EATS=[
+ ['D1','Riverside Market / King of Snake (book)'],['D2','Fairlie Bakehouse pie · Kohan (book, early)'],
+ ['D3','Old Mountaineers\' Café · salmon picnic'],['D4','Blue Kanu (book)'],['D5','Fergburger (pre-noon) · ⭐ Botswana Butchery'],
+ ['D6','Mrs Woolly\'s · Nest at Kamana'],['D7','⭐ Amisfield lunch · light bite pre-Onsen'],['D8','Redcliff (book)'],
+ ['D9','Cruise lunch · The Fat Duck'],['D10','Big Fig · ⭐ Kika (book)'],['D11','Monsoon Bar (in-house)'],
+ ['D12','Hokitika Sandwich Co (closes mid-pm) · Novotel'],['D13','Riverside Market · Twenty Seven Steps (book)']];
+const PLAYBOOK_HTML=`
+<details class="acc"><summary>🚁 Helicopter decision logic<span class="caret">▾</span></summary><div class="inner">
+<p style="font-size:.9rem"><span class="tag lake">Days 1–2</span> Check the 10-day Franz Josef forecast on MetService each evening.</p>
+<p style="font-size:.9rem;margin-top:8px"><span class="tag green">Day 3 am</span> <b>Decision point.</b> Decent forecast for 23–24 Nov → keep Franz on Day 12. Grim → book a <b>Tasman Glacier heli today</b> from Mt Cook (~NZ$350–450 pp) — the Mackenzie Basin is far drier.</p>
+<p style="font-size:.9rem;margin-top:8px"><span class="tag night">Day 11, 6 pm</span> Walk into the Franz heli office: confirm the first morning slot, get their weather read, save their number.</p>
+<p style="font-size:.9rem;margin-top:8px"><span class="tag gold">Day 12</span> Cancelled? Hold for a rebooked slot until ~11:30 am, then drive. Don't chase an afternoon slot. Weather cancellations refund automatically.</p>
+</div></details>
+<details class="acc"><summary>🌧️ Contingencies<span class="caret">▾</span></summary><div class="inner">
+<div class="kv"><span class="k">Dark Sky clouded out</span><span style="font-size:.85rem;text-align:right">Rebook to Day 3 night — built-in backup</span></div>
+<div class="kv"><span class="k">Franz forecast bad</span><span style="font-size:.85rem;text-align:right">Plan B: Tasman heli at Mt Cook, Day 3</span></div>
+<div class="kv"><span class="k">Milford Road closed</span><span style="font-size:.85rem;text-align:right">Doubtful Sound cruise from Manapouri</span></div>
+<div class="kv"><span class="k">Blue Pools bridge shut</span><span style="font-size:.85rem;text-align:right">Riverbank viewpoint · more time at Ship Creek</span></div>
+<div class="kv"><span class="k">Rain at Milford</span><span style="font-size:.85rem;text-align:right">An upgrade — a thousand waterfalls. Go.</span></div>
+<div class="kv"><span class="k">Tired on Day 12</span><span style="font-size:.85rem;text-align:right">Swap drivers at Hokitika · skip Castle Hill</span></div>
+</div></details>
+<details class="acc"><summary>🚗 Driving quick-card<span class="caret">▾</span></summary><div class="inner">
+<p style="font-size:.9rem">Keep left · limits strictly enforced · <b>one-lane bridges on the West Coast</b> — give way per the sign · no turn on red · real times run ~20% over Google.</p>
+<p style="font-size:.9rem;margin-top:8px"><b>Fuel:</b> fill in Wanaka, top up at Haast — <b>no petrol for ~120 km between Haast and Fox.</b></p>
+<p style="font-size:.9rem;margin-top:8px"><b>Gravel:</b> check the rental's clause before unsealed Paradise Road. <b>Kea</b> at Arthur's Pass eat wiper rubbers. Emergency: <b>111</b>.</p>
+</div></details>
+<details class="acc"><summary>💳 Money & payments<span class="caret">▾</span></summary><div class="inner">
+<p style="font-size:.9rem"><span class="tag lake">Primary</span> <b>Niyo Global (credit + debit)</b> — zero forex markup at ~₹56, reload via UPI, all daily spending. No rate lock (converts at transaction time).</p>
+<p style="font-size:.9rem;margin-top:8px"><span class="tag green">Bond & backup</span> <b>Amex</b> — security hold at the rental desk (a hold is never charged, so markup never bites) and big-merchant fallback. Book the car under the Amex holder's name; confirm Amex bond acceptance by email; pay the actual bill with Niyo (Amex surcharges run ~3.1% vs ~2.2%).</p>
+<p style="font-size:.9rem;margin-top:8px"><span class="tag gold">Last resort</span> ₹58-markup bank debit card + NZ$200–300 cash. Always pay <b>in NZD, never INR</b> (decline DCC) · expect 1.5–2.5% card surcharges at cafés · tell both issuers your travel dates · verify current TCS/LRS rules before travel.</p>
+</div></details>`;
+
+/* ============ STATE ENGINE (identical keys & format to desktop) ============ */
+const KEY='nz-honeymoon-2026-state';
+let state={},memOnly=false,saveTimer=null;
+function setNote(t){document.querySelectorAll('.save-note.dyn').forEach(sn=>sn.textContent=t);}
+async function saveNow(){
+  const json=JSON.stringify(state);let ok=false;
+  try{await window.storage.set(KEY,json);ok=true;}catch(e){}
+  try{window.localStorage.setItem(KEY,json);ok=true;}catch(e){}
+  if(!ok&&!memOnly){memOnly=true;setNote('Heads-up: this viewer blocks saving — use Export to back up, Import to restore.');}
+  return ok;
+}
+function persist(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,350);}
+function val(k){const v=parseFloat(state[k]);return isNaN(v)?0:v;}
+function fmt(n){return n>0?'₹'+Math.round(n).toLocaleString('en-IN'):'—';}
+function statusOf(bid){return state['st_'+bid]||(state[bid]?'booked':'tobook');}
+function setStatus(bid,v){
+  state['st_'+bid]=v;state[bid]=(v==='booked');
+  const cb=document.getElementById(bid);if(cb&&!cb.disabled)cb.checked=state[bid];
+  document.querySelectorAll(`select[data-bid="${bid}"]`).forEach(sel=>{sel.value=v;paint(sel);});
+  refresh();persist();
+}
+function paint(sel){sel.classList.remove('st-tobook','st-booked','st-skipped');sel.classList.add('st-'+sel.value);}
+
+/* ============ NAV ============ */
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  b.classList.add('active');document.getElementById(b.dataset.p).classList.add('active');
+  window.scrollTo({top:0});
+}));
+function goTab(p){document.querySelector(`#nav button[data-p="${p}"]`).click();}
+
+/* ============ COUNTDOWN ============ */
+(function(){
+  const dep=new Date('2026-11-12T00:00:00+05:30');
+  const d=Math.ceil((dep-new Date())/86400000),c=document.getElementById('countdownChip');
+  c.innerHTML=d>1?`⏳ <b>${d} days</b> to go`:d>=0?'⏳ <b>Departure day!</b>':d>=-14?'🌏 <b>On the trip!</b>':'✅ <b>Trip done</b>';
+  const dd=document.getElementById('dDays');
+  if(dd)dd.innerHTML=d>1?`${d}<small>days to take-off</small>`:d>=0?'✈️<small>departure day!</small>':d>=-14?'🌏<small>on the trip!</small>':'✅<small>trip complete</small>';
+})();
+
+/* ============ HOME / DASHBOARD ============ */
+document.getElementById('pHome').innerHTML=`
+  <div class="card" style="background:linear-gradient(160deg,var(--night),#0e3a46);color:#eaf6f8;border:none">
+    <div style="font-family:var(--mono);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#8fd2dd">13–25 Nov 2026 · South Island</div>
+    <div style="font-family:var(--disp);font-weight:750;font-size:1.4rem;line-height:1.15;margin:6px 0 4px">Christchurch to Milford, <em style="color:#7fd6e2">married all the way.</em></div>
+  </div>
+  <div class="statgrid">
+    <div class="stat"><div class="sl">Countdown</div><div class="sv" id="dDays">—</div></div>
+    <div class="stat"><div class="sl">Essential bookings</div><div class="sv" id="dBook">—</div></div>
+    <div class="stat"><div class="sl">Optionals decided</div><div class="sv" id="dOpt">—</div></div>
+    <div class="stat"><div class="sl">Scorecard</div><div class="sv" id="dScore">—</div></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px">
+      <div><div class="glabel">Budget remaining</div><div class="grand" id="dLeft">—</div></div>
+      <div style="text-align:right"><div class="glabel">Spent / ceiling</div><div style="font-family:var(--mono);font-size:.84rem"><b id="dSpent">₹0</b> <span style="color:var(--ink-soft)">/ ₹10.7 L</span></div></div>
+    </div>
+    <div class="pbar" style="height:11px"><i id="dBudgetBar"></i></div>
+  </div>
+  <div class="card">
+    <div class="glabel" style="margin-bottom:6px">Next up — first unticked essentials</div>
+    <div id="dNext"></div>
+  </div>
+  <div class="note">⚠️ <b>Most urgent:</b> visas + the <b>Onsen 19 Nov 8:45 pm slot</b> the moment its calendar opens.</div>
+  <div class="card">
+    <div class="glabel" style="margin-bottom:6px">Quick jump</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn" onclick="goTab('pDays')">Today's plan</button>
+      <button class="btn" onclick="goTab('pBook')">Bookings</button>
+      <button class="btn" onclick="goTab('pSpend')">Log spend</button>
+    </div>
+  </div>
+  <h2 class="sec">Must-do scorecard</h2>
+  <div class="card">
+    <div class="progress-wrap"><div class="pbar"><i data-bar="score"></i></div><div class="pct" data-pct="score">0%</div></div>
+    <ul class="cl" data-group="score">${SCORE_ITEMS.map(x=>`<li><input type="checkbox" id="${x[0]}"><label for="${x[0]}">${x[1]}</label></li>`).join('')}</ul>
+  </div>`;
+
+/* ============ DAYS ============ */
+let curDay=1;
+function dayChips(target,sel,withPre,onpick){
+  const items=(withPre?[{i:-1,n:'PRE',d:'prep'}]:[]).concat(DAYS.map((d,i)=>({i,n:d.n,d:d.date.slice(4,10),big:d.big})));
+  target.innerHTML=items.map(x=>`<button class="chip${x.big?' big':''}${x.i===sel?' active':''}" data-i="${x.i}"><span class="n">${x.n}</span><span class="d">${x.d||''}</span></button>`).join('');
+  target.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>onpick(parseInt(c.dataset.i))));
+}
+function renderDay(){
+  const d=DAYS[curDay];
+  const meta=d.meta.map(m=>{const[k,v]=m.split('|');return `<span class="${k}">${k==='drive'?'🚗 ':'🛏 '}${v}</span>`}).join('');
+  const rows=d.rows.map(r=>`<div class="srow${(r[0].startsWith('⭐')||r[1].startsWith('⭐'))?' hl':''}"><div class="t">${r[0]}</div><div>${r[1]}</div></div>`).join('');
+  document.getElementById('dayBody').innerHTML=`
+    <div class="dayhead"><div class="dd">Day ${d.n} · ${d.date}</div><h3>${d.title}</h3><div class="meta">${meta}</div></div>
+    <div class="card">${rows}${d.note?`<div class="note" style="margin:10px 0 0">${d.note}</div>`:''}</div>
+    <div class="daynav">
+      <button class="btn ghost" ${curDay===0?'disabled':''} onclick="curDay--;renderDays()">← Day ${curDay>0?DAYS[curDay-1].n:''}</button>
+      <button class="btn ghost" ${curDay===DAYS.length-1?'disabled':''} onclick="curDay++;renderDays()">Day ${curDay<DAYS.length-1?DAYS[curDay+1].n:''} →</button>
+    </div>`;
+}
+function renderDays(){
+  dayChips(document.getElementById('dayChips'),curDay,false,i=>{curDay=i;renderDays();});
+  renderDay();
+}
+document.getElementById('pDays').innerHTML=`<h2 class="sec">Day by day</h2><p class="lede">Gold chips are the big set-piece days.</p><div class="chips" id="dayChips"></div><div id="dayBody"></div>`;
+renderDays();
+
+/* ============ BOOKINGS ============ */
+function clHTML(items,group){
+  return `<ul class="cl" data-group="${group}">${items.map(it=>
+    `<li><input type="checkbox" id="${it.id}"${it.opt?' class="optx"':''} ${it.done?'checked disabled':''}><label for="${it.id}">${it.opt?'<span class="tag night">optional</span>':''}${it.l}${it.s?`<span class="sub">${it.s}</span>`:''}</label></li>`).join('')}</ul>`;
+}
+document.getElementById('pBook').innerHTML=`
+  <h2 class="sec">Bookings & prep</h2>
+  <p class="lede">Essentials and optionals together, in deadline order. Top bar = essentials, thin bar = optionals decided.</p>
+  <div class="card">
+    <div class="progress-wrap"><div class="pbar"><i data-bar="book"></i></div><div class="pct" data-pct="book">0%</div></div>
+    <div class="progress-wrap"><div class="pbar" style="height:6px;opacity:.85"><i data-bar="opt"></i></div><div class="pct" data-pct="opt" style="font-size:.62rem">0%</div></div>
+    ${BOOK_GROUPS.map(g=>`<div class="gh"><h3>${g.t}</h3>${g.dl?`<span class="deadline${g.now?' now':''}">${g.dl}</span>`:''}</div>${clHTML(g.items,'book')}`).join('')}
+    <p class="save-note dyn" style="margin-top:10px">Progress saves automatically on this phone.</p>
+  </div>`;
+
+/* ============ SPEND ============ */
+let curSheet=1; // index into SHEET (0 = pre-trip)
+function renderSpendDay(){
+  const r=SHEET[curSheet];
+  const sels=r.book.map(bid=>{
+    if(bid==='b5')return `<div class="bkrow"><div class="bl">Kamana Lakehouse</div><span class="bkdone">Booked ✅</span></div>`;
+    return `<div class="bkrow"><div class="bl">${BOOK_LABEL[bid]}</div><select class="status" data-bid="${bid}"><option value="tobook">To book</option><option value="booked">Booked</option><option value="skipped">Skipped</option></select></div>`;
+  }).join('')||'<p class="lede">No bookings tied to this day.</p>';
+  const cols=r.key==='pre'?PRECOLS:COLS;
+  const nums=cols.map(c=>`<div class="field"><label>${c[1]} ₹</label><input class="cell num" type="number" min="0" inputmode="numeric" placeholder="0" data-k="n_${r.key}_${c[0]}"></div>`).join('');
+  document.getElementById('spendBody').innerHTML=`
+    <div class="dayhead"><div class="dd">${r.label}</div><h3 style="font-size:1.1rem">${r.sub}</h3></div>
+    <div class="card">
+      <div class="field"><label>${r.key==='pre'?'Notes':'Accommodation / notes'}</label><input class="cell acc" type="text" placeholder="${r.key==='pre'?'PNRs, policy numbers, booking refs…':'Where you\'re staying…'}" data-k="acc_${r.key}"></div>
+      <div class="glabel" style="margin:4px 0 2px">Bookings due — status</div>${sels}
+    </div>
+    <div class="card">
+      <div class="glabel" style="margin-bottom:8px">${r.key==='pre'?'Fixed costs (₹)':'What you spent (₹)'}</div>
+      <div class="grid2">${nums}</div>
+      <div class="dtotal"><span class="glabel">Day total</span><span class="v" id="dayTotal">—</span></div>
+    </div>`;
+  // wire values + handlers
+  const body=document.getElementById('spendBody');
+  body.querySelectorAll('select[data-bid]').forEach(sel=>{
+    sel.value=statusOf(sel.dataset.bid);paint(sel);
+    sel.addEventListener('change',()=>setStatus(sel.dataset.bid,sel.value));
+  });
+  body.querySelectorAll('input.cell').forEach(inp=>{
+    const v=state[inp.dataset.k];if(v!==undefined&&v!==null&&v!=='')inp.value=v;
+    inp.addEventListener('input',()=>{state[inp.dataset.k]=inp.value;recalc();persist();});
+  });
+  recalc();
+}
+function recalc(){
+  let col={},grand=0,preT=0;COLS.forEach(c=>col[c[0]]=0);
+  SHEET.forEach(r=>{
+    const cols=r.key==='pre'?PRECOLS:COLS;
+    cols.forEach(c=>{const v=val('n_'+r.key+'_'+c[0]);grand+=v;if(r.key==='pre')preT+=v;else col[c[0]]+=v;});
+  });
+  const g=document.getElementById('grandTotal');if(g)g.textContent=fmt(grand);
+  const dt=document.getElementById('dayTotal');
+  if(dt){let t=0;const cc=SHEET[curSheet].key==='pre'?PRECOLS:COLS;
+    cc.forEach(c=>t+=val('n_'+SHEET[curSheet].key+'_'+c[0]));dt.textContent=fmt(t);}
+  const bl=document.getElementById('catList');
+  if(bl)bl.innerHTML=`<div class="kv"><span class="k">Pre-trip fixed</span><span class="v">${fmt(preT)}</span></div>`
+    +COLS.map(c=>`<div class="kv"><span class="k">${c[1]}</span><span class="v">${fmt(col[c[0]])}</span></div>`).join('');
+  updateDash();
+}
+function renderSpend(){
+  const t=document.getElementById('spendChips');
+  t.innerHTML=SHEET.map((r,i)=>{
+    const n=i===0?'PRE':String(i);
+    const d=i===0?'prep':(r.label.split('\u00b7 ')[1]||'');
+    return `<button class="chip${i===curSheet?' active':''}" data-i="${i}"><span class="n">${n}</span><span class="d">${d}</span></button>`;
+  }).join('');
+  t.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{curSheet=parseInt(c.dataset.i);renderSpend();}));
+  renderSpendDay();
+}
+document.getElementById('pSpend').innerHTML=`
+  <h2 class="sec">Spend log</h2>
+  <div class="card grand-card"><div><div class="glabel">Trip spend so far</div><div class="grand" id="grandTotal">—</div></div>
+  <div style="text-align:right"><div class="glabel">Planned ceiling</div><div class="grand" style="color:var(--ink-soft)">₹10.7 L</div></div></div>
+  <details class="acc"><summary>By category<span class="caret">▾</span></summary><div class="inner" id="catList"></div></details>
+  <div class="chips" id="spendChips"></div>
+  <div id="spendBody"></div>
+  <div class="card">
+    <div class="glabel" style="margin-bottom:8px">Backup & sync</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="exportBtn">Export data</button>
+      <button class="btn" id="importBtn">Import data</button>
+      <button class="btn ghost" id="resetBtn">Reset all</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <p class="save-note dyn">Saves automatically on this phone. Export → send the file → Import to sync with the desktop HTML or another phone. Import replaces, last write wins.</p>
+  </div>`;
+renderSpend();
+
+/* ============ MORE ============ */
+document.getElementById('pMore').innerHTML=`
+  <h2 class="sec">More</h2>
+  <details class="acc"><summary>🗺️ Route at a glance<span class="caret">▾</span></summary><div class="inner">
+    ${DAYS.map(d=>`<div class="kv"><span class="k">D${d.n} · ${d.date.slice(4)}</span><span style="font-size:.85rem;text-align:right">${d.title}</span></div>`).join('')}
+  </div></details>
+  <details class="acc"><summary>🛏️ Stays<span class="caret">▾</span></summary><div class="inner">
+    ${STAYS.map(x=>`<div class="kv"><span class="k">${x[0]}</span><span style="font-size:.85rem;text-align:right">${x[1]}</span></div>`).join('')}
+  </div></details>
+  <details class="acc"><summary>🍽️ Restaurants<span class="caret">▾</span></summary><div class="inner">
+    ${EATS.map(x=>`<div class="kv"><span class="k">${x[0]}</span><span style="font-size:.85rem;text-align:right">${x[1]}</span></div>`).join('')}
+  </div></details>
+  <details class="acc"><summary>💰 Budget summary (₹56/NZ$)<span class="caret">▾</span></summary><div class="inner">
+    ${BUDGET_SUMMARY.map(x=>`<div class="kv"><span class="k">${x[0]}</span><span class="v">${x[1]}</span></div>`).join('')}
+  </div></details>
+  <details class="acc"><summary>🎯 Activity costs (for 2)<span class="caret">▾</span></summary><div class="inner">
+    ${BUDGET_ACTIVITIES.map(x=>`<div class="kv"><span class="k">${x[0]}${x[1]?' · '+x[1]:''}</span><span class="v">${x[2]}</span></div>`).join('')}
+  </div></details>
+  ${PLAYBOOK_HTML}
+  <p class="save-note">Prices are 2025/26 indicative — confirm when booking. Conversions at NZ$1 ≈ ₹56.</p>`;
+
+/* ============ CHECKLIST WIRING + PROGRESS ============ */
+function groupBoxes(g){
+  if(g==='book')return [...document.querySelectorAll('[data-group="book"] input:not([disabled])')].filter(b=>!b.classList.contains('optx'));
+  if(g==='opt')return [...document.querySelectorAll('[data-group="book"] input.optx:not([disabled])')];
+  return [...document.querySelectorAll(`[data-group="${g}"] input:not([disabled])`)];
+}
+const CEILING=1070000;
+function tripSpend(){let g=0;SHEET.forEach(r=>{(r.key==='pre'?PRECOLS:COLS).forEach(c=>{g+=val('n_'+r.key+'_'+c[0]);});});return g;}
+function updateDash(){
+  const f=a=>{const d=a.filter(b=>b.checked).length;return{d,t:a.length,p:a.length?Math.round(d/a.length*100):0};};
+  const B=f(groupBoxes('book')),O=f(groupBoxes('opt')),S=f(groupBoxes('score'));
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.innerHTML=v;};
+  set('dBook',`${B.p}%<small>${B.d}/${B.t} ticked</small>`);
+  set('dOpt',`${O.p}%<small>${O.d}/${O.t} decided</small>`);
+  set('dScore',`${S.d}/${S.t}<small>memories made</small>`);
+  const g=tripSpend();
+  set('dSpent',g>0?fmt(g):'₹0');
+  set('dLeft',fmt(Math.max(0,CEILING-g))==='—'?'₹0':fmt(Math.max(0,CEILING-g)));
+  const bar=document.getElementById('dBudgetBar');if(bar)bar.style.width=Math.min(100,Math.round(g/CEILING*100))+'%';
+  const nx=document.getElementById('dNext');
+  if(nx){
+    const items=groupBoxes('book').filter(b=>!b.checked).slice(0,5).map(b=>{
+      const lab=document.querySelector(`label[for="${b.id}"]`);if(!lab)return '';
+      const cl=lab.cloneNode(true);const sub=cl.querySelector('.sub');if(sub)sub.remove();
+      return `<div class="kv"><span class="k mono" style="font-size:.72rem">☐</span><span style="font-size:.86rem;text-align:right">${cl.textContent}</span></div>`;
+    }).join('');
+    nx.innerHTML=items||'<p class="lede" style="margin:0">All essential bookings done 🎉</p>';
+  }
+}
+function refresh(){
+  document.querySelectorAll('.cl li').forEach(li=>{const cb=li.querySelector('input');li.classList.toggle('done',cb.checked);});
+  ['score','book','opt'].forEach(g=>{
+    const boxes=groupBoxes(g);
+    const done=boxes.filter(b=>b.checked).length,pct=boxes.length?Math.round(done/boxes.length*100):0;
+    const bar=document.querySelector(`[data-bar="${g}"]`),lbl=document.querySelector(`[data-pct="${g}"]`);
+    if(bar)bar.style.width=pct+'%';if(lbl)lbl.textContent=`${done}/${boxes.length} · ${pct}%`;
+  });
+  updateDash();
+}
+document.querySelectorAll('.cl input:not([disabled])').forEach(cb=>{
+  cb.addEventListener('change',()=>{
+    state[cb.id]=cb.checked;state['st_'+cb.id]=cb.checked?'booked':'tobook';
+    document.querySelectorAll(`select[data-bid="${cb.id}"]`).forEach(sel=>{sel.value=state['st_'+cb.id];paint(sel);});
+    refresh();persist();
+  });
+});
+
+/* ============ LOAD / RESET / EXPORT / IMPORT ============ */
+function applyState(){
+  document.querySelectorAll('.cl input:not([disabled])').forEach(cb=>{cb.checked=!!state[cb.id];});
+  refresh();renderSpendDay();
+}
+async function load(){
+  state={};
+  try{const r=await window.storage.get(KEY);if(r&&r.value)state=JSON.parse(r.value)||{};}catch(e){}
+  if(!Object.keys(state).length){try{const v=window.localStorage.getItem(KEY);if(v)state=JSON.parse(v)||{};}catch(e){}}
+  applyState();
+}
+document.getElementById('resetBtn').addEventListener('click',async()=>{
+  if(!confirm('Clear ALL progress — ticks, statuses and the spend log?'))return;
+  state={};applyState();
+  try{await window.storage.delete(KEY);}catch(e){}
+  try{window.localStorage.removeItem(KEY);}catch(e){}
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='nz-honeymoon-tracker-data.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{state=JSON.parse(rd.result)||{};applyState();saveNow();setNote('Data imported ✓');}
+    catch(err){alert('That file could not be read — use the exported tracker-data JSON.');}};
+  rd.readAsText(f);e.target.value='';
+});
+load();
+
+/* ============ PWA ============ */
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+</script>
+</body>
+</html>
